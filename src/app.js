@@ -30,7 +30,7 @@ const ICON_CLASS_MAP = {
   '👔 服饰': 'clothing',
   '📌 其他': 'other'
 };
-
+#邮件
 function getEmoji(mainCat) {
   return mainCat ? mainCat.split(' ')[0] : '📌';
 }
