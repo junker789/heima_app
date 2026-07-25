@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐴 黑马记账本</title>
+<style>
+/* ========== 基础样式 ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* ========== 顶部导航栏 ========== */
+.header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+  padding: 20px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+.header-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header h1 .icon {
+  font-size: 28px;
+}
+
+.header-date {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+/* ========== 主内容区 ========== */
+.main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ========== 统计卡片 ========== */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px 16px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  transition: transform 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.stat-card .stat-label {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.stat-card .stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.stat-card .stat-value.income { color: #e74c3c; }
+
+.stat-card.monthly {
+  border-top: 3px solid #e74c3c;
+}
+
+.stat-card.today {
+  border-top: 3px solid #f39c12;
+}
+
+.stat-card.count {
+  border-top: 3px solid #3498db;
+}
+
+/* ========== 记账表单卡片 ========== */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1a1a2e;
+}
+
+/* ========== 表单样式 ========== */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.form-row.single {
+  grid-template-columns: 1fr;
+}
+
+.form-row.triple {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+  height: 42px;
+  padding: 0 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #333;
+  background: #fafafa;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #0f3460;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(15,52,96,0.08);
+}
+
+.form-group input::placeholder {
+  color: #bbb;
+}
+
+/* 金额输入框放大 */
+.form-group input.amount-input {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+/* ========== 按钮 ========== */
+.btn {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+  color: #fff;
+  margin-top: 4px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15,52,96,0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ========== 记录列表 ========== */
+.expense-list {
+  list-style: none;
+}
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.15s;
+}
+
+.expense-item:last-child {
+  border-bottom: none;
+}
+
+.expense-item:hover {
+  background: #fafbfc;
+}
+
+.expense-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.expense-icon.food { background: #fff3e0; }
+.expense-icon.transport { background: #e3f2fd; }
+.expense-icon.shopping { background: #fce4ec; }
+.expense-icon.housing { background: #e8f5e9; }
+.expense-icon.entertainment { background: #f3e5f5; }
+.expense-icon.medical { background: #ffebee; }
+.expense-icon.education { background: #fff8e1; }
+.expense-icon.communication { background: #e0f7fa; }
+.expense-icon.clothing { background: #fbe9e7; }
+.expense-icon.other { background: #eceff1; }
+
+.expense-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.expense-info .expense-category {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.expense-info .expense-meta {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expense-info .expense-note {
+  color: #bbb;
+  font-style: italic;
+}
+
+.expense-amount {
+  font-size: 17px;
+  font-weight: 700;
+  color: #e74c3c;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+
+.btn-delete {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #ccc;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-delete:hover {
+  background: #ffebee;
+  color: #e74c3c;
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #ccc;
+}
+
+.empty-state .empty-icon {
+  font-size: 56px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  font-size: 14px;
+}
+
+/* ========== Tab切换 ========== */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+  border-bottom: 2px solid #eee;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tab-btn.active {
+  color: #1a1a2e;
+  border-bottom-color: #1a1a2e;
+}
+
+.tab-btn:hover {
+  color: #555;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* ========== 分类统计 ========== */
+.category-stats {
+  padding: 16px 0;
+}
+
+.cat-stat-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.cat-stat-item:last-child {
+  border-bottom: none;
+}
+
+.cat-stat-icon {
+  font-size: 22px;
+  width: 36px;
+  text-align: center;
+  margin-right: 10px;
+}
+
+.cat-stat-info {
+  flex: 1;
+}
+
+.cat-stat-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cat-stat-bar-wrap {
+  height: 6px;
+  background: #eee;
+  border-radius: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.cat-stat-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #0f3460, #e74c3c);
+  transition: width 0.4s ease;
+}
+
+.cat-stat-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e74c3c;
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+.cat-stat-percent {
+  font-size: 12px;
+  color: #999;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+/* ========== 提示信息 ========== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  animation: toastIn 0.3s forwards, toastOut 0.3s 1.7s forwards;
+  pointer-events: none;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ========== 数据备份区域 ========== */
+.backup-section {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  color: #555;
+}
+
+.btn-sm:hover {
+  border-color: #0f3460;
+  color: #0f3460;
+}
+
+.btn-sm.danger:hover {
+  border-color: #e74c3c;
+  color: #e74c3c;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .stats-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stat-card {
+    padding: 12px 8px;
+  }
+  .stat-card .stat-value {
+    font-size: 20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<header class="header">
+  <div class="header-inner">
+    <h1><span class="icon">🐴</span>黑马记账本</h1>
+    <span class="header-date" id="headerDate"></span>
+  </div>
+</header>
+
+<!-- 主体 -->
+<main class="main">
+
+  <!-- 统计卡片 -->
+  <div class="stats-row">
+    <div class="stat-card monthly">
+      <div class="stat-label">📊 本月支出</div>
+      <div class="stat-value income" id="statMonth">¥0.00</div>
+    </div>
+    <div class="stat-card today">
+      <div class="stat-label">📅 今日支出</div>
+      <div class="stat-value" id="statToday" style="color:#f39c12">¥0.00</div>
+    </div>
+    <div class="stat-card count">
+      <div class="stat-label">📝 总记录</div>
+      <div class="stat-value" id="statCount" style="color:#3498db">0</div>
+    </div>
+  </div>
+
+  <!-- 记账表单 -->
+  <div class="card">
+    <div class="card-title">✏️ 记一笔</div>
+    <form id="expenseForm" autocomplete="off">
+      <!-- 金额 -->
+      <div class="form-row single">
+        <div class="form-group">
+          <label>💰 金额（元）</label>
+          <input type="number" id="inputAmount" class="amount-input" placeholder="0.00" step="0.01" min="0.01" required autofocus>
+        </div>
+      </div>
+
+      <!-- 分类选择 -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>📂 一级分类</label>
+          <select id="selectMain" required>
+            <option value="">请选择</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>📁 二级分类</label>
+          <select id="selectSub" required>
+            <option value="">请先选择一级分类</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 日期 + 备注 -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>📅 日期</label>
+          <input type="date" id="inputDate" required>
+        </div>
+        <div class="form-group">
+          <label>💬 备注（可选）</label>
+          <input type="text" id="inputNote" placeholder="例如：和同事聚餐">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">✅ 记录这笔支出</button>
+    </form>
+  </div>
+
+  <!-- 记录列表 -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="list">📋 最近记录</button>
+      <button class="tab-btn" data-tab="stats">📊 分类统计</button>
+      <button class="tab-btn" data-tab="backup">⚙️ 数据管理</button>
+    </div>
+
+    <!-- 记录列表 Tab -->
+    <div class="tab-content active" id="tabList">
+      <ul class="expense-list" id="expenseList"></ul>
+      <div class="empty-state" id="emptyState">
+        <span class="empty-icon">📝</span>
+        <p>还没有记录，开始记第一笔吧！</p>
+      </div>
+    </div>
+
+    <!-- 分类统计 Tab -->
+    <div class="tab-content" id="tabStats">
+      <div class="category-stats" id="categoryStats"></div>
+      <div class="empty-state" id="emptyStats">
+        <span class="empty-icon">📊</span>
+        <p>还没有数据可以统计</p>
+      </div>
+    </div>
+
+    <!-- 数据管理 Tab -->
+    <div class="tab-content" id="tabBackup">
+      <div style="padding: 16px 0;">
+        <p style="font-size:14px;color:#888;margin-bottom:16px;">
+          💡 <strong>数据存储说明</strong>：你的记账数据保存在当前浏览器的本地存储中。清除浏览器数据会导致记录丢失，建议定期备份。
+        </p>
+        <div class="backup-section">
+          <button class="btn-sm" id="btnExport">📥 导出数据备份</button>
+          <button class="btn-sm" id="btnImport">📤 导入数据恢复</button>
+          <button class="btn-sm danger" id="btnClear">🗑️ 清空所有数据</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ==================== 数据定义 ====================
+
+// 分类数据：一级大类 → 二级小类列表
+const CATEGORIES = {
+  '🍜 餐饮':   ['早餐', '午餐', '晚餐', '零食饮料', '外卖', '聚餐请客'],
+  '🚇 交通':   ['公交地铁', '打车', '火车高铁', '机票', '加油充电', '停车费'],
+  '🛒 购物':   ['日用品', '数码电子', '家居家具', '书籍文具', '其它购物'],
+  '🏠 居住':   ['房租', '水电燃气', '物业费', '网费', '维修保养'],
+  '🎮 娱乐':   ['电影演出', '游戏充值', '运动健身', '旅游度假', '其它娱乐'],
+  '🏥 医疗':   ['门诊挂号', '药品', '体检', '其它医疗'],
+  '📚 教育':   ['课程培训', '考试报名', '学习资料'],
+  '📱 通讯':   ['话费', '快递邮寄'],
+  '👔 服饰':   ['衣服', '鞋帽包', '饰品配饰'],
+  '📌 其他':   ['其它支出']
+};
+
+// 一级分类对应的图标背景色 class
+const ICON_CLASS = {
+  '🍜 餐饮': 'food',
+  '🚇 交通': 'transport',
+  '🛒 购物': 'shopping',
+  '🏠 居住': 'housing',
+  '🎮 娱乐': 'entertainment',
+  '🏥 医疗': 'medical',
+  '📚 教育': 'education',
+  '📱 通讯': 'communication',
+  '👔 服饰': 'clothing',
+  '📌 其他': 'other'
+};
+
+// 获取分类的 emoji（去掉文字只保留 emoji）
+function getIcon(mainCat) {
+  return mainCat.split(' ')[0];
+}
+
+// ==================== 数据存取 ====================
+
+const STORAGE_KEY = 'heimaledger_expenses';
+
+function loadExpenses() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveExpenses(expenses) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+}
+
+// ==================== 工具函数 ====================
+
+function formatMoney(amount) {
+  return '¥' + Number(amount).toFixed(2);
+}
+
+function formatDate(dateStr) {
+  // dateStr 格式: "2026-07-26"
+  const parts = dateStr.split('-');
+  return parts[1] + '-' + parts[2]; // "07-26"
+}
+
+function getToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+function getCurrentMonth() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+// ==================== 界面更新 ====================
+
+let expenses = loadExpenses();
+let currentTab = 'list';
+
+function updateStats() {
+  const today = getToday();
+  const thisMonth = getCurrentMonth();
+
+  let monthTotal = 0;
+  let todayTotal = 0;
+
+  expenses.forEach(e => {
+    if (e.date.startsWith(thisMonth)) {
+      monthTotal += e.amount;
+    }
+    if (e.date === today) {
+      todayTotal += e.amount;
+    }
+  });
+
+  document.getElementById('statMonth').textContent = formatMoney(monthTotal);
+  document.getElementById('statToday').textContent = formatMoney(todayTotal);
+  document.getElementById('statCount').textContent = expenses.length;
+}
+
+function updateExpenseList() {
+  const listEl = document.getElementById('expenseList');
+  const emptyEl = document.getElementById('emptyState');
+
+  if (expenses.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+
+  // 按日期倒序排列（最新的在前）
+  const sorted = [...expenses].sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return b.id - a.id;
+  });
+
+  listEl.innerHTML = sorted.map(e => `
+    <li class="expense-item">
+      <div class="expense-icon ${ICON_CLASS[e.category_main] || 'other'}">
+        ${getIcon(e.category_main)}
+      </div>
+      <div class="expense-info">
+        <div class="expense-category">${e.category_sub}</div>
+        <div class="expense-meta">
+          <span>${e.category_main}</span>
+          <span>·</span>
+          <span>${formatDate(e.date)}</span>
+          ${e.note ? `<span>·</span><span class="expense-note">${escapeHtml(e.note)}</span>` : ''}
+        </div>
+      </div>
+      <span class="expense-amount">-${formatMoney(e.amount)}</span>
+      <button class="btn-delete" onclick="deleteExpense(${e.id})" title="删除">×</button>
+    </li>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function updateCategoryStats() {
+  const statsEl = document.getElementById('categoryStats');
+  const emptyEl = document.getElementById('emptyStats');
+  const thisMonth = getCurrentMonth();
+
+  // 统计本月各一级分类的总额
+  const catMap = {};
+  let monthTotal = 0;
+
+  expenses.forEach(e => {
+    if (e.date.startsWith(thisMonth)) {
+      catMap[e.category_main] = (catMap[e.category_main] || 0) + e.amount;
+      monthTotal += e.amount;
+    }
+  });
+
+  if (monthTotal === 0 || Object.keys(catMap).length === 0) {
+    statsEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+
+  // 按金额从大到小排序
+  const sorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+  statsEl.innerHTML = sorted.map(([cat, amount]) => {
+    const percent = ((amount / monthTotal) * 100).toFixed(1);
+    return `
+      <div class="cat-stat-item">
+        <span class="cat-stat-icon">${getIcon(cat)}</span>
+        <div class="cat-stat-info">
+          <span class="cat-stat-name">${cat}</span>
+          <div class="cat-stat-bar-wrap">
+            <div class="cat-stat-bar" style="width:${percent}%"></div>
+          </div>
+        </div>
+        <span class="cat-stat-amount">${formatMoney(amount)}</span>
+        <span class="cat-stat-percent">${percent}%</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateAll() {
+  updateStats();
+  updateExpenseList();
+  updateCategoryStats();
+}
+
+// ==================== 表单处理 ====================
+
+function populateMainCategories() {
+  const select = document.getElementById('selectMain');
+  select.innerHTML = '<option value="">请选择</option>';
+  Object.keys(CATEGORIES).forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.textContent = cat;
+    select.appendChild(option);
+  });
+}
+
+function populateSubCategories(mainCat) {
+  const select = document.getElementById('selectSub');
+  select.innerHTML = '<option value="">请选择</option>';
+
+  if (!mainCat || !CATEGORIES[mainCat]) {
+    select.innerHTML = '<option value="">请先选择一级分类</option>';
+    return;
+  }
+
+  CATEGORIES[mainCat].forEach(sub => {
+    const option = document.createElement('option');
+    option.value = sub;
+    option.textContent = sub;
+    select.appendChild(option);
+  });
+}
+
+// 一级分类变化时，更新二级分类
+document.getElementById('selectMain').addEventListener('change', function() {
+  populateSubCategories(this.value);
+});
+
+// 表单提交
+document.getElementById('expenseForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const amount = parseFloat(document.getElementById('inputAmount').value);
+  const category_main = document.getElementById('selectMain').value;
+  const category_sub = document.getElementById('selectSub').value;
+  const date = document.getElementById('inputDate').value;
+  const note = document.getElementById('inputNote').value.trim();
+
+  // 表单验证
+  if (!amount || amount <= 0) {
+    showToast('⚠️ 请输入正确的金额');
+    document.getElementById('inputAmount').focus();
+    return;
+  }
+  if (amount > 99999999) {
+    showToast('⚠️ 金额太大了，请检查');
+    return;
+  }
+  if (!category_main) {
+    showToast('⚠️ 请选择一级分类');
+    return;
+  }
+  if (!category_sub) {
+    showToast('⚠️ 请选择二级分类');
+    return;
+  }
+  if (!date) {
+    showToast('⚠️ 请选择日期');
+    return;
+  }
+
+  // 生成新 ID（取当前最大 ID + 1）
+  const maxId = expenses.reduce((max, e) => Math.max(max, e.id), 0);
+
+  const record = {
+    id: maxId + 1,
+    amount: Math.round(amount * 100) / 100, // 保留2位小数
+    category_main: category_main,
+    category_sub: category_sub,
+    date: date,
+    note: note,
+    created_at: new Date().toISOString()
+  };
+
+  expenses.push(record);
+  saveExpenses(expenses);
+  updateAll();
+
+  // 重置表单
+  document.getElementById('inputAmount').value = '';
+  document.getElementById('selectMain').value = '';
+  document.getElementById('selectSub').innerHTML = '<option value="">请先选择一级分类</option>';
+  document.getElementById('inputDate').value = getToday();
+  document.getElementById('inputNote').value = '';
+  document.getElementById('inputAmount').focus();
+
+  showToast('✅ 已记录：' + formatMoney(amount));
+});
+
+// ==================== 删除记录 ====================
+
+function deleteExpense(id) {
+  if (!confirm('确定要删除这条记录吗？此操作不可撤销。')) {
+    return;
+  }
+
+  expenses = expenses.filter(e => e.id !== id);
+  saveExpenses(expenses);
+  updateAll();
+  showToast('🗑️ 记录已删除');
+}
+
+// ==================== Tab 切换 ====================
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const tabName = this.dataset.tab;
+
+    // 更新按钮状态
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+
+    // 更新内容区域
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+
+    currentTab = tabName;
+  });
+});
+
+// ==================== 数据导入导出 ====================
+
+document.getElementById('btnExport').addEventListener('click', function() {
+  if (expenses.length === 0) {
+    showToast('⚠️ 没有数据可以导出');
+    return;
+  }
+
+  const data = JSON.stringify(expenses, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '黑马记账本_备份_' + getToday() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showToast('📥 数据已导出（共 ' + expenses.length + ' 条记录）');
+});
+
+document.getElementById('btnImport').addEventListener('click', function() {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) {
+        throw new Error('格式错误');
+      }
+
+      if (!confirm('即将导入 ' + data.length + ' 条记录。\n\n选择"确定"：新数据会合并到现有数据中\n选择"取消"：放弃导入\n\n⚠️ 相同编号的记录会被覆盖')) {
+        return;
+      }
+
+      // 合并：新数据覆盖同 ID 的旧数据
+      const existingIds = new Set(expenses.map(e => e.id));
+      const newRecords = data.filter(d => !existingIds.has(d.id));
+      const updatedExpenses = expenses.map(e => {
+        const replacement = data.find(d => d.id === e.id);
+        return replacement || e;
+      });
+      data.forEach(d => {
+        if (!updatedExpenses.find(e => e.id === d.id)) {
+          updatedExpenses.push(d);
+        }
+      });
+
+      expenses = updatedExpenses;
+      saveExpenses(expenses);
+      updateAll();
+      showToast('📤 导入成功！共合并 ' + data.length + ' 条记录');
+    } catch (err) {
+      showToast('⚠️ 文件格式不正确，请选择之前导出的备份文件');
+    }
+  };
+  reader.readAsText(file);
+  this.value = '';
+});
+
+document.getElementById('btnClear').addEventListener('click', function() {
+  if (expenses.length === 0) {
+    showToast('⚠️ 没有数据可以清空');
+    return;
+  }
+
+  if (!confirm('⚠️ 确定要清空所有 ' + expenses.length + ' 条记账记录吗？\n\n此操作不可撤销！\n建议先导出备份。')) {
+    return;
+  }
+
+  // 二次确认
+  if (!confirm('再次确认：真的要删除全部数据吗？')) {
+    return;
+  }
+
+  expenses = [];
+  saveExpenses(expenses);
+  updateAll();
+  showToast('🗑️ 所有数据已清空');
+});
+
+// ==================== Toast 提示 ====================
+
+function showToast(message) {
+  // 移除旧的 toast
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+
+  // 2秒后自动移除
+  setTimeout(() => {
+    if (toast.parentNode) toast.remove();
+  }, 2000);
+}
+
+// ==================== 初始化 ====================
+
+function init() {
+  // 设置当前日期
+  const today = getToday();
+  document.getElementById('inputDate').value = today;
+  document.getElementById('headerDate').textContent = today;
+
+  // 填充一级分类
+  populateMainCategories();
+
+  // 渲染界面
+  updateAll();
+}
+
+// 启动应用
+init();
+</script>
+
+</body>
+</html>

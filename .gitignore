@@ -1,0 +1,17 @@
+# 依赖包（太大了，不需要Git管理，npm install 可以重新下载）
+node_modules/
+
+# 打包输出目录
+release/
+
+# 无关文件
+*.deb
+*.AppImage
+*.rpm
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
